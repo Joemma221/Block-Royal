@@ -1,36 +1,24 @@
+
+import { useEffect, useState } from "react";
 import products from "./data/products";
+
 import Header from "./components/header.jsx";
 import Footer from "./components/footer.jsx";
-import ProductGrid from "./components/productGrid";
 import CartDrawer from "./components/cartDrawer";
+
 import Home from "./pages/home";
 import Shop from "./pages/shop";
 import Brand from "./pages/brand";
 import Lookbook from "./pages/lookbook";
 import Contact from "./pages/contact";
-import { useEffect, useState } from "react";
-import {
-  Menu,
-  X,
-  ShoppingBag,
-  Plus,
-  Minus,
-  ArrowUpRight,
-  Camera,
-  Trash2,
-} from "lucide-react";
+
 import "./App.css";
 
 // ==========================================
 // CONFIGURATION
 // ==========================================
 
-// Remplace ce numéro par le vrai numéro WhatsApp de BLOK ROYAL.
-// Format international sans + ni espaces.
 const WHATSAPP_NUMBER = "221770000000";
-
-// Produits de démonstration.
-// Remplace les noms, prix et images par les vrais produits.
 
 // Formater les prix en FCFA.
 function formatPrice(price) {
@@ -42,7 +30,10 @@ function formatPrice(price) {
 // ==========================================
 
 function App() {
+  // Navigation
   const [page, setPage] = useState("accueil");
+
+  // Panier sauvegardé dans le navigateur
   const [cart, setCart] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("blok-royal-cart")) || [];
@@ -51,22 +42,43 @@ function App() {
     }
   });
 
+  // États de l'interface
   const [cartOpen, setCartOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // États de la boutique
   const [selectedCategory, setSelectedCategory] = useState("Tout voir");
   const [selectedSizes, setSelectedSizes] = useState({});
 
-  // Sauvegarder le panier à chaque modification.
+  // ==========================================
+  // SAUVEGARDE DU PANIER
+  // ==========================================
+
   useEffect(() => {
     localStorage.setItem("blok-royal-cart", JSON.stringify(cart));
   }, [cart]);
 
-  // Fermer les menus lorsqu'on change de page.
+  // ==========================================
+  // NAVIGATION
+  // ==========================================
+
+  const navLinks = [
+    { label: "Accueil", value: "accueil" },
+    { label: "Boutique", value: "boutique" },
+    { label: "La marque", value: "marque" },
+    { label: "Lookbook", value: "lookbook" },
+    { label: "Contact", value: "contact" },
+  ];
+
   function navigateTo(nextPage) {
     setPage(nextPage);
     setMobileMenuOpen(false);
     setCartOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   }
 
   // ==========================================
@@ -122,11 +134,13 @@ function App() {
     );
   }
 
+  // Calcul du nombre d'articles
   const cartCount = cart.reduce(
     (total, item) => total + item.quantity,
     0
   );
 
+  // Calcul du prix total
   const cartTotal = cart.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -154,18 +168,7 @@ function App() {
   }
 
   // ==========================================
-  // NAVIGATION
-  // ==========================================
-
-  const navLinks = [
-    { label: "Accueil", value: "accueil" },
-    { label: "Boutique", value: "boutique" },
-    { label: "La marque", value: "marque" },
-    { label: "Lookbook", value: "lookbook" },
-    { label: "Contact", value: "contact" },
-  ];
-  // ==========================================
-  // AFFICHAGE FINAL
+  // AFFICHAGE DES PAGES
   // ==========================================
 
   return (
@@ -175,60 +178,64 @@ function App() {
       </div>
 
       <Header
-  page={page}
-  navigateTo={navigateTo}
-  cartCount={cartCount}
-  cartOpen={cartOpen}
-  setCartOpen={setCartOpen}
-  mobileMenuOpen={mobileMenuOpen}
-  setMobileMenuOpen={setMobileMenuOpen}
-  navLinks={navLinks}
-/>
+        page={page}
+        navigateTo={navigateTo}
+        cartCount={cartCount}
+        cartOpen={cartOpen}
+        setCartOpen={setCartOpen}
+        mobileMenuOpen={mobileMenuOpen}
+        setMobileMenuOpen={setMobileMenuOpen}
+        navLinks={navLinks}
+      />
 
       {page === "accueil" && (
-  <Home
-    navigateTo={navigateTo}
-    products={products}
-    selectedSizes={selectedSizes}
-    setSelectedSizes={setSelectedSizes}
-    addToCart={addToCart}
-    formatPrice={formatPrice}
-  />
-)}
+        <Home
+          navigateTo={navigateTo}
+          products={products}
+          selectedSizes={selectedSizes}
+          setSelectedSizes={setSelectedSizes}
+          addToCart={addToCart}
+          formatPrice={formatPrice}
+        />
+      )}
+
       {page === "boutique" && (
-  <Shop
-    products={products}
-    selectedCategory={selectedCategory}
-    setSelectedCategory={setSelectedCategory}
-    selectedSizes={selectedSizes}
-    setSelectedSizes={setSelectedSizes}
-    addToCart={addToCart}
-    formatPrice={formatPrice}
-  />
-)}
+        <Shop
+          products={products}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+          selectedSizes={selectedSizes}
+          setSelectedSizes={setSelectedSizes}
+          addToCart={addToCart}
+          formatPrice={formatPrice}
+        />
+      )}
+
       {page === "marque" && <Brand />}
+
       {page === "lookbook" && <Lookbook />}
 
-{page === "contact" && (
-  <Contact whatsappNumber={WHATSAPP_NUMBER} />
-)}
+      {page === "contact" && (
+        <Contact whatsappNumber={WHATSAPP_NUMBER} />
+      )}
+
       <Footer
-  navLinks={navLinks}
-  navigateTo={navigateTo}
-/>
+        navLinks={navLinks}
+        navigateTo={navigateTo}
+      />
 
       <CartDrawer
-  cartOpen={cartOpen}
-  setCartOpen={setCartOpen}
-  cartCount={cartCount}
-  cart={cart}
-  navigateTo={navigateTo}
-  formatPrice={formatPrice}
-  changeQuantity={changeQuantity}
-  removeFromCart={removeFromCart}
-  cartTotal={cartTotal}
-  checkout={checkout}
-/>
+        cartOpen={cartOpen}
+        setCartOpen={setCartOpen}
+        cartCount={cartCount}
+        cart={cart}
+        navigateTo={navigateTo}
+        formatPrice={formatPrice}
+        changeQuantity={changeQuantity}
+        removeFromCart={removeFromCart}
+        cartTotal={cartTotal}
+        checkout={checkout}
+      />
     </>
   );
 }

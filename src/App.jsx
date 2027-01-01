@@ -1,4 +1,7 @@
-
+import products from "./data/products";
+import Header from "./components/header.jsx";
+import Footer from "./components/footer.jsx";
+import ProductGrid from "./components/productGrid";
 import { useEffect, useState } from "react";
 import {
   Menu,
@@ -22,48 +25,6 @@ const WHATSAPP_NUMBER = "221770000000";
 
 // Produits de démonstration.
 // Remplace les noms, prix et images par les vrais produits.
-const products = [
-  {
-    id: 1,
-    name: "SIGNATURE TEE",
-    category: "T-shirts",
-    price: 15000,
-    color: "Noir",
-    sizes: ["S", "M", "L", "XL"],
-    image:
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=900",
-  },
-  {
-    id: 2,
-    name: "ROYAL ESSENTIAL",
-    category: "T-shirts",
-    price: 12000,
-    color: "Blanc",
-    sizes: ["S", "M", "L", "XL"],
-    image:
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=900",
-  },
-  {
-    id: 3,
-    name: "BLOK HOODIE",
-    category: "Hoodies",
-    price: 28000,
-    color: "Noir",
-    sizes: ["M", "L", "XL"],
-    image:
-      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=900",
-  },
-  {
-    id: 4,
-    name: "ROYAL STREET",
-    category: "Sweats",
-    price: 25000,
-    color: "Gris",
-    sizes: ["S", "M", "L", "XL"],
-    image:
-      "https://images.unsplash.com/photo-1578681994506-b8f463449011?w=900",
-  },
-];
 
 // Formater les prix en FCFA.
 function formatPrice(price) {
@@ -205,103 +166,6 @@ function App() {
   ];
 
   // ==========================================
-  // COMPOSANT HEADER
-  // ==========================================
-
-  function Header() {
-    return (
-      <header className="header">
-        <button
-          className="mobile-menu-button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="Ouvrir le menu"
-        >
-          {mobileMenuOpen ? <X /> : <Menu />}
-        </button>
-
-        <button
-          className="logo"
-          onClick={() => navigateTo("accueil")}
-        >
-          BLOK ROYAL
-          <span>EST. SENEGAL</span>
-        </button>
-
-        <nav className={`navigation ${mobileMenuOpen ? "active" : ""}`}>
-          {navLinks.map((link) => (
-            <button
-              key={link.value}
-              className={page === link.value ? "nav-link active" : "nav-link"}
-              onClick={() => navigateTo(link.value)}
-            >
-              {link.label}
-            </button>
-          ))}
-        </nav>
-
-        <button
-          className="cart-button"
-          onClick={() => setCartOpen(true)}
-          aria-label="Ouvrir le panier"
-        >
-          <ShoppingBag size={20} />
-          <span>Panier</span>
-          <span className="cart-count">{cartCount}</span>
-        </button>
-      </header>
-    );
-  }
-
-  // ==========================================
-  // COMPOSANT FOOTER
-  // ==========================================
-
-  function Footer() {
-    return (
-      <footer className="footer">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <h2>BLOK ROYAL</h2>
-            <p>NÉ POUR ALLER PLUS LOIN.</p>
-            <span>
-              Une jeunesse. Une ambition.
-              <br />
-              Une identité sans frontières.
-            </span>
-          </div>
-
-          <div className="footer-column">
-            <h4>NAVIGATION</h4>
-            {navLinks.map((link) => (
-              <button
-                key={link.value}
-                onClick={() => navigateTo(link.value)}
-              >
-                {link.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="footer-column">
-            <h4>RESTONS CONNECTÉS</h4>
-            <a href="https://instagram.com/" target="_blank" rel="noreferrer">
-              <Camera size={16} /> Instagram
-            </a>
-            <button onClick={() => navigateTo("contact")}>
-              Nous contacter
-            </button>
-          </div>
-        </div>
-
-        <div className="footer-bottom">
-          <span>© 2026 BLOK ROYAL. Tous droits réservés.</span>
-          <span>UNE MARQUE SÉNÉGALAISE.</span>
-        </div>
-      </footer>
-    );
-  }
-
-  // ==========================================
   // PAGE ACCUEIL
   // ==========================================
 
@@ -384,7 +248,13 @@ function App() {
             </button>
           </div>
 
-          {ProductGrid({ items: products.slice(0, 3) })}
+          <ProductGrid
+  items={products.slice(0, 3)}
+  selectedSizes={selectedSizes}
+  setSelectedSizes={setSelectedSizes}
+  addToCart={addToCart}
+  formatPrice={formatPrice}
+/>
         </section>
 
         <section className="manifesto">
@@ -427,65 +297,6 @@ function App() {
           </button>
         </section>
       </>
-    );
-  }
-
-  // ==========================================
-  // GRILLE DE PRODUITS
-  // ==========================================
-
-  function ProductGrid({ items }) {
-    return (
-      <div className="product-grid">
-        {items.map((product) => (
-          <article className="product-card" key={product.id}>
-            <div className="product-image">
-              <img src={product.image} alt={product.name} />
-
-              <button
-                className="product-add"
-                onClick={() => addToCart(product)}
-              >
-                <Plus size={20} />
-              </button>
-            </div>
-
-            <div className="product-info">
-              <div>
-                <h3>{product.name}</h3>
-                <span>{product.category}</span>
-              </div>
-              <strong>{formatPrice(product.price)}</strong>
-            </div>
-
-            <label className="size-select-label">
-              Taille
-              <select
-                value={selectedSizes[product.id] || product.sizes[0]}
-                onChange={(event) =>
-                  setSelectedSizes({
-                    ...selectedSizes,
-                    [product.id]: event.target.value,
-                  })
-                }
-              >
-                {product.sizes.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              className="button button-dark product-add-full"
-              onClick={() => addToCart(product)}
-            >
-              AJOUTER AU PANIER
-            </button>
-          </article>
-        ))}
-      </div>
     );
   }
 
@@ -536,7 +347,13 @@ function App() {
             </div>
           </div>
 
-          {ProductGrid({ items: filteredProducts })}
+          <ProductGrid
+  items={filteredProducts}
+  selectedSizes={selectedSizes}
+  setSelectedSizes={setSelectedSizes}
+  addToCart={addToCart}
+  formatPrice={formatPrice}
+/>
         </section>
       </main>
     );
@@ -944,7 +761,16 @@ function App() {
         BLOK ROYAL — UNE MARQUE SÉNÉGALAISE
       </div>
 
-      {Header()}
+      <Header
+  page={page}
+  navigateTo={navigateTo}
+  cartCount={cartCount}
+  cartOpen={cartOpen}
+  setCartOpen={setCartOpen}
+  mobileMenuOpen={mobileMenuOpen}
+  setMobileMenuOpen={setMobileMenuOpen}
+  navLinks={navLinks}
+/>
 
       {page === "accueil" && HomePage()}
       {page === "boutique" && ShopPage()}
@@ -952,7 +778,10 @@ function App() {
       {page === "lookbook" && LookbookPage()}
       {page === "contact" && ContactPage()}
 
-      {Footer()}
+      <Footer
+  navLinks={navLinks}
+  navigateTo={navigateTo}
+/>
 
       {CartDrawer()}
     </>

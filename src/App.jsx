@@ -1,4 +1,6 @@
-
+import { Routes, Route, Navigate } from "react-router-dom";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import { useEffect, useState } from "react";
 import products from "./data/products";
 
@@ -71,15 +73,15 @@ function App() {
   ];
 
   function navigateTo(nextPage) {
-    setPage(nextPage);
-    setMobileMenuOpen(false);
-    setCartOpen(false);
+  setPage(nextPage);
+  setMobileMenuOpen(false);
+  setCartOpen(false);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+}
 
   // ==========================================
   // GESTION DU PANIER
@@ -171,73 +173,86 @@ function App() {
   // AFFICHAGE DES PAGES
   // ==========================================
 
-  return (
-    <>
-      <div className="announcement-bar">
-        BLOK ROYAL — UNE MARQUE SÉNÉGALAISE
-      </div>
+  
+return (
+  <Routes>
+    {/* Boutique publique */}
+    <Route
+      path="/"
+      element={
+        <>
+          <div className="announcement-bar">
+            BLOK ROYAL — UNE MARQUE SÉNÉGALAISE
+          </div>
 
-      <Header
-        page={page}
-        navigateTo={navigateTo}
-        cartCount={cartCount}
-        cartOpen={cartOpen}
-        setCartOpen={setCartOpen}
-        mobileMenuOpen={mobileMenuOpen}
-        setMobileMenuOpen={setMobileMenuOpen}
-        navLinks={navLinks}
-      />
+          <Header
+            page={page}
+            navigateTo={navigateTo}
+            cartCount={cartCount}
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+            mobileMenuOpen={mobileMenuOpen}
+            setMobileMenuOpen={setMobileMenuOpen}
+            navLinks={navLinks}
+          />
 
-      {page === "accueil" && (
-        <Home
-          navigateTo={navigateTo}
-          products={products}
-          selectedSizes={selectedSizes}
-          setSelectedSizes={setSelectedSizes}
-          addToCart={addToCart}
-          formatPrice={formatPrice}
-        />
-      )}
+          {page === "accueil" && (
+            <Home
+              navigateTo={navigateTo}
+              products={products}
+              selectedSizes={selectedSizes}
+              setSelectedSizes={setSelectedSizes}
+              addToCart={addToCart}
+              formatPrice={formatPrice}
+            />
+          )}
 
-      {page === "boutique" && (
-        <Shop
-          products={products}
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          selectedSizes={selectedSizes}
-          setSelectedSizes={setSelectedSizes}
-          addToCart={addToCart}
-          formatPrice={formatPrice}
-        />
-      )}
+          {page === "boutique" && (
+            <Shop
+              products={products}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
+              selectedSizes={selectedSizes}
+              setSelectedSizes={setSelectedSizes}
+              addToCart={addToCart}
+              formatPrice={formatPrice}
+            />
+          )}
 
-      {page === "marque" && <Brand />}
+          {page === "marque" && <Brand />}
+          {page === "lookbook" && <Lookbook />}
+          {page === "contact" && (
+            <Contact whatsappNumber={WHATSAPP_NUMBER} />
+          )}
 
-      {page === "lookbook" && <Lookbook />}
+          <Footer
+            navLinks={navLinks}
+            navigateTo={navigateTo}
+          />
 
-      {page === "contact" && (
-        <Contact whatsappNumber={WHATSAPP_NUMBER} />
-      )}
+          <CartDrawer
+            cartOpen={cartOpen}
+            setCartOpen={setCartOpen}
+            cartCount={cartCount}
+            cart={cart}
+            navigateTo={navigateTo}
+            formatPrice={formatPrice}
+            changeQuantity={changeQuantity}
+            removeFromCart={removeFromCart}
+            cartTotal={cartTotal}
+            checkout={checkout}
+          />
+        </>
+      }
+    />
 
-      <Footer
-        navLinks={navLinks}
-        navigateTo={navigateTo}
-      />
+    {/* Administration */}
+    <Route path="/admin/login" element={<AdminLogin />} />
+    <Route path="/admin" element={<AdminDashboard />} />
 
-      <CartDrawer
-        cartOpen={cartOpen}
-        setCartOpen={setCartOpen}
-        cartCount={cartCount}
-        cart={cart}
-        navigateTo={navigateTo}
-        formatPrice={formatPrice}
-        changeQuantity={changeQuantity}
-        removeFromCart={removeFromCart}
-        cartTotal={cartTotal}
-        checkout={checkout}
-      />
-    </>
-  );
+    {/* Page inconnue */}
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+);
 }
-
 export default App;

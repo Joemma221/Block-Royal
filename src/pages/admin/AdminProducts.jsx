@@ -1,6 +1,10 @@
-
 import { useEffect, useState } from "react";
-import { getProducts } from "../../services/productService";
+import ProductForm from "./ProductForm";
+
+import {
+  getProducts,
+  deleteProduct,
+} from "../../services/productService";
 
 function formatPrice(price) {
   return new Intl.NumberFormat("fr-FR").format(price) + " FCFA";
@@ -8,8 +12,11 @@ function formatPrice(price) {
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+const [showForm, setShowForm] = useState(false);
+const [refreshKey, setRefreshKey] = useState(0);
+const [editingProduct, setEditingProduct] = useState(null);
 
   useEffect(() => {
     async function loadProducts() {
@@ -28,7 +35,27 @@ export default function AdminProducts() {
     }
 
     loadProducts();
-  }, []);
+    }, [refreshKey]);
+
+    async function handleDeleteProduct(product) {
+  const confirmed = window.confirm(
+    `Voulez-vous vraiment supprimer "${product.name}" ?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteProduct(product.id);
+
+    setProducts((previous) =>
+      previous.filter((item) => item.id !== product.id)
+    );
+
+  } catch (err) {
+    console.error("Erreur suppression :", err);
+    alert("Impossible de supprimer ce produit.");
+  }
+}
 
   return (
     <main className="admin-products-page">
@@ -39,10 +66,32 @@ export default function AdminProducts() {
           <p>Gérez le catalogue BLOK ROYAL.</p>
         </div>
 
-        <button className="admin-add-button" type="button">
-          + Ajouter un produit
-        </button>
+        <button
+  className="admin-add-button"
+  type="button"
+  onClick={() => {
+  setEditingProduct(null);
+  setShowForm(true);
+}}
+>
+  + Ajouter un produit
+</button>
       </div>
+
+{(showForm || editingProduct) && (
+  <ProductForm
+    initialProduct={editingProduct}
+    onCancel={() => {
+      setShowForm(false);
+      setEditingProduct(null);
+    }}
+    onSuccess={() => {
+      setShowForm(false);
+      setEditingProduct(null);
+      setRefreshKey((previous) => previous + 1);
+    }}
+  />
+)}
 
       <div className="admin-products-summary">
         <div>
@@ -78,6 +127,7 @@ export default function AdminProducts() {
                   <th>Catégorie</th>
                   <th>Prix</th>
                   <th>Statut</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -114,6 +164,28 @@ export default function AdminProducts() {
                         {product.is_active ? "Actif" : "Inactif"}
                       </span>
                     </td>
+                    <td>
+  <div className="admin-product-actions">
+    <button
+      type="button"
+      className="admin-edit-button"
+      onClick={() => {
+  setShowForm(false);
+  setEditingProduct(product);
+}}
+    >
+      Modifier
+    </button>
+
+    <button
+      type="button"
+      className="admin-delete-button"
+      onClick={() => handleDeleteProduct(product)}
+    >
+      Supprimer
+    </button>
+  </div>
+</td>
                   </tr>
                 ))}
               </tbody>

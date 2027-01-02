@@ -2,7 +2,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import { useEffect, useState } from "react";
-import products from "./data/products";
+import ProtectedAdminRoute from "./pages/admin/ProtectedAdminRoute";
+import { getProducts } from "./services/productService";
 
 import Header from "./components/header.jsx";
 import Footer from "./components/footer.jsx";
@@ -13,6 +14,8 @@ import Shop from "./pages/shop";
 import Brand from "./pages/brand";
 import Lookbook from "./pages/lookbook";
 import Contact from "./pages/contact";
+
+import AdminProducts from "./pages/admin/AdminProducts";
 
 import "./App.css";
 
@@ -34,6 +37,10 @@ function formatPrice(price) {
 function App() {
   // Navigation
   const [page, setPage] = useState("accueil");
+  // Produits récupérés depuis Supabase
+const [products, setProducts] = useState([]);
+const [productsLoading, setProductsLoading] = useState(true);
+const [productsError, setProductsError] = useState("");
 
   // Panier sauvegardé dans le navigateur
   const [cart, setCart] = useState(() => {
@@ -59,6 +66,26 @@ function App() {
   useEffect(() => {
     localStorage.setItem("blok-royal-cart", JSON.stringify(cart));
   }, [cart]);
+
+  // CHARGEMENT DES PRODUITS DEPUIS SUPABASE
+useEffect(() => {
+  async function loadProducts() {
+    try {
+      setProductsLoading(true);
+      setProductsError("");
+
+      const data = await getProducts();
+      setProducts(data);
+    } catch (error) {
+      console.error("Erreur chargement produits :", error);
+      setProductsError("Impossible de charger les produits.");
+    } finally {
+      setProductsLoading(false);
+    }
+  }
+
+  loadProducts();
+}, []);
 
   // ==========================================
   // NAVIGATION
@@ -197,27 +224,47 @@ return (
           />
 
           {page === "accueil" && (
-            <Home
-              navigateTo={navigateTo}
-              products={products}
-              selectedSizes={selectedSizes}
-              setSelectedSizes={setSelectedSizes}
-              addToCart={addToCart}
-              formatPrice={formatPrice}
-            />
-          )}
+  productsLoading ? (
+    <div className="products-status">
+      Chargement des produits...
+    </div>
+  ) : productsError ? (
+    <div className="products-status products-error">
+      {productsError}
+    </div>
+  ) : (
+    <Home
+      navigateTo={navigateTo}
+      products={products}
+      selectedSizes={selectedSizes}
+      setSelectedSizes={setSelectedSizes}
+      addToCart={addToCart}
+      formatPrice={formatPrice}
+    />
+  )
+)}
 
           {page === "boutique" && (
-            <Shop
-              products={products}
-              selectedCategory={selectedCategory}
-              setSelectedCategory={setSelectedCategory}
-              selectedSizes={selectedSizes}
-              setSelectedSizes={setSelectedSizes}
-              addToCart={addToCart}
-              formatPrice={formatPrice}
-            />
-          )}
+  productsLoading ? (
+    <div className="products-status">
+      Chargement des produits...
+    </div>
+  ) : productsError ? (
+    <div className="products-status products-error">
+      {productsError}
+    </div>
+  ) : (
+    <Shop
+      products={products}
+      selectedCategory={selectedCategory}
+      setSelectedCategory={setSelectedCategory}
+      selectedSizes={selectedSizes}
+      setSelectedSizes={setSelectedSizes}
+      addToCart={addToCart}
+      formatPrice={formatPrice}
+    />
+  )
+)}
 
           {page === "marque" && <Brand />}
           {page === "lookbook" && <Lookbook />}
@@ -247,8 +294,14 @@ return (
     />
 
     {/* Administration */}
-    <Route path="/admin/login" element={<AdminLogin />} />
-    <Route path="/admin" element={<AdminDashboard />} />
+{/* Connexion administrateur */}
+<Route path="/admin/login" element={<AdminLogin />} />
+
+{/* Routes protégées */}
+<Route element={<ProtectedAdminRoute />}>
+  <Route path="/admin" element={<AdminDashboard />} />
+  <Route path="/admin/products" element={<AdminProducts />} />
+</Route>
 
     {/* Page inconnue */}
     <Route path="*" element={<Navigate to="/" replace />} />

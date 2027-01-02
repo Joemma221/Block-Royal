@@ -11,7 +11,13 @@ function ProductCard({
   return (
     <article className="product-card">
       <div className="product-image">
-        <img src={product.image} alt={product.name} />
+        <img
+  src={product.image_url}
+  alt={product.name}
+  onError={(event) => {
+    event.currentTarget.style.display = "none";
+  }}
+/>
 
         <button
           className="product-add"

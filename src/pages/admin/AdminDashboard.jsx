@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentAdmin, logoutAdmin } from "../../services/authService";
@@ -115,11 +114,13 @@ function AdminDashboard() {
             <span>Vue générale</span>
           </button>
 
-          <button className="admin-nav-item" disabled>
-            <Package size={19} />
-            <span>Produits</span>
-            <small>Bientôt</small>
-          </button>
+          <button
+  className="admin-nav-item"
+  onClick={() => navigate("/admin/products")}
+>
+  <Package size={19} />
+  <span>Produits</span>
+</button>
 
           <button className="admin-nav-item" disabled>
             <ShoppingBag size={19} />
@@ -214,12 +215,12 @@ function AdminDashboard() {
             </div>
 
             <button
-              className="admin-primary-button"
-              onClick={() => alert("La gestion des produits arrive à la prochaine étape.")}
-            >
-              <Plus size={18} />
-              Ajouter un produit
-            </button>
+  className="admin-primary-button"
+  onClick={() => navigate("/admin/products")}
+>
+  <Plus size={18} />
+  Ajouter un produit
+</button>
 
           </div>
 
@@ -292,16 +293,19 @@ function AdminDashboard() {
               <span className="admin-eyebrow">RACCOURCIS</span>
               <h2>Gestion rapide</h2>
 
-              <div className="admin-quick-item">
-                <div className="admin-quick-icon">
-                  <Package size={19} />
-                </div>
+              <button
+  className="admin-quick-item"
+  onClick={() => navigate("/admin/products")}
+>
+  <div className="admin-quick-icon">
+    <Package size={19} />
+  </div>
 
-                <div>
-                  <strong>Catalogue produits</strong>
-                  <span>Gérer les articles de la boutique</span>
-                </div>
-              </div>
+  <div>
+    <strong>Catalogue produits</strong>
+    <span>Gérer les articles de la boutique</span>
+  </div>
+</button>
 
               <div className="admin-quick-item">
                 <div className="admin-quick-icon">
